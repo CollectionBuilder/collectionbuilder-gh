@@ -29,7 +29,14 @@ function lunr_search () {
   var resultdiv = document.querySelector('#lunrResults');
   var query = document.querySelector('#lunrSearchBox').value;//.toLowerCase();
   /* basic search that supports operators */
-  var result = idx.search(query); 
+  try {
+    var result = idx.search(query);
+  } catch (error) {
+    if (!(error instanceof lunr.QueryParseError)) throw error;
+    // Keep the query editable and replace any previous results.
+    resultdiv.innerHTML = '<tr><td role="alert">Invalid search syntax. Check Search Options for examples.</td></tr>';
+    return;
+  }
   /* more fuzzy search, but doesn't support operators:
   var result =
     idx.query(function (q) {
